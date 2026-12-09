@@ -1,15 +1,9 @@
-#load `tools/design.py` as the single source of truth for the simulations
-import os
-import sys
-
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Load board electrical parameters for the ngspice simulations.
+import board_params
 
 
 def design():
-    if os.path.join(_ROOT, "tools") not in sys.path:
-        sys.path.insert(0, os.path.join(_ROOT, "tools"))
-    import design as d
-    return d
+    return board_params
 
 
 _PREFIX = {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6, "R": 1.0}

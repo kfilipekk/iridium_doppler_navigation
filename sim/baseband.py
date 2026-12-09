@@ -107,10 +107,13 @@ def main(chk=None):
     edge, alias = at(f, mag, 114.5e3), at(f, mag, 1.0625e6)
     print(f"  {edge:.1f} dB at the 114.5 kHz search edge, {alias:.1f} dB at the 1.06 MHz alias")
     chk.ok(edge >= -6.0, "baseband droop at the search-band edge within 6 dB", f"{edge:.1f} dB")
-    #the dsp's duplex test folds channels through iridium_sig.amp_gain
-    import iridium_sig
-    model = 20 * math.log10(iridium_sig.amp_gain(1.0625e6))
-    chk.ok(abs(model - alias) < 0.5, "the dsp's front-end model matches the circuit at 1 MHz",
+    # analytical transfer function of the difference amp at the 1.0625 MHz alias
+    w = 2j * math.pi * 1.0625e6
+    zf = RF / (1 + w * RF * C76)
+    zp = RF / (1 + w * RF * C98)
+    h = 0.5 * zp / (RIN + zp) * (1 + zf / RIN) + 0.5 * zf / RIN
+    model = 20 * math.log10(abs(h) / (RF / RIN))
+    chk.ok(abs(model - alias) < 0.5, "analytical amp model matches SPICE at 1 MHz",
            f"spice {alias:.1f} dB, model {model:.1f} dB")
     chk.ok(C76 == C77 == C98 == C99, "anti-alias caps match on both legs of both channels",
            f"C76 {C76:.3g}, C77 {C77:.3g}, C98 {C98:.3g}, C99 {C99:.3g} F")

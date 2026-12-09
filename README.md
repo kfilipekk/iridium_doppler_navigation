@@ -124,24 +124,15 @@ It has no OSD and no 9-12 V video rail, and it takes 5S at most.
    ```
 
 ### Checking the Board
-The checks need KiCad's Python (the `pcbnew` module), and `irdrop.py` needs numpy. Run them from the repository root:
+Run KiCad DRC from the repository root:
 ```bash
 kicad-cli pcb drc --schematic-parity NAVCORE-SoOP.kicad_pcb
-python3 tools/check.py geometry     # acute corners, dangling ends, dead copper, vias in pads
-python3 tools/check.py backside     # pins landing under parts on the other side
-python3 tools/check.py footprints   # pad counts against JLCPCB's own parts
-python3 tools/irdrop.py check       # DC drop and current density on every power rail
-python3 tools/fab.py bundle         # gerbers, BOM, CPL and the order sheet, into fab/
 ```
-`--help` on any of them lists the rest.
 
-### Field Sessions and Replays
+### Log Replay and Analysis
 ```bash
-python3 tools/soop_plan.py 52.212 0.115           # rank the next hours by satellite geometry
-python3 tools/soop_session.py OUT.csv off:1800,on:300   # record both receivers, deny GPS on a plan
-python3 tools/soop_live.py OUT.csv                # watch it in the browser
-python3 tools/soop_replay.py LOG.BIN TLE --static # run a log through the navigation again
-python3 tools/soop_extract.py LOG.BIN LOG.npz     # a flight log to numpy
+python3 tools/soop_replay.py LOG.BIN TLE --static # run a static log through the solver
+python3 tools/soop_extract.py LOG.BIN LOG.npz     # extract a flight log to numpy
 python3 tools/soop_ins.py LOG.npz TLE BURSTS.csv TRUTH.npz --out FIXES.csv
 python3 tools/soop_flightmap.py --flight "LABEL|LOG.npz|FIXES.csv" --basemap DIR map.html
 ```
@@ -152,11 +143,11 @@ The JLCPCB files are in `fab/`: the Gerber and drill bundle, BOM, pick-and-place
 ## Repository Structure
 
 ```
-├── NAVCORE-SoOP.kicad_pcb   # PCB
-├── NAVCORE-SoOP.kicad_sch   # Schematic, generated from tools/design.py
+├── NAVCORE-SoOP.kicad_pcb   # 6-layer PCB
+├── NAVCORE-SoOP.kicad_sch   # Five-sheet KiCad schematic
 ├── fab/                     # JLCPCB order files
 ├── firmware/                # ArduPilot hwdef, the SoOP backend and the on-board navigation
-├── tools/                   # Design model, board checks, and the soop_* field and replay tools
+├── tools/                   # Firmware build and flight-replay scripts
 ├── sim/                     # ngspice simulations of the analogue blocks
 ├── sitl/tle/                # Iridium orbital elements for the host tools
 ├── cad/                     # OpenSCAD airframe, printed mounts and renders
