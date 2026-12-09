@@ -104,8 +104,8 @@ It has no OSD and no 9-12 V video rail, and it takes 5S at most.
 ### Building
 1. Clone the repository:
    ```bash
-   git clone https://github.com/kfilipekk/iridium_drone.git
-   cd iridium_drone
+   git clone https://github.com/kfilipekk/iridium_doppler_navigation.git
+   cd iridium_doppler_navigation
    ```
 
 2. Simulate the analogue blocks (bucks, LDOs, antenna feed, tuner PLL, baseband filter):

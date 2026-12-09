@@ -14,7 +14,7 @@ binaries boot on it for bring-up, on one IMU (see IMU Orientation). This hwdef g
 board its own ID, reaches both IMUs with the right rotations, and describes only the hardware
 that is actually populated.
 
-Project repository: <https://github.com/kfilipekk/iridium_drone>
+Project repository: <https://github.com/kfilipekk/iridium_doppler_navigation>
 
 ## Features and Specifications
 
@@ -192,5 +192,5 @@ J19 (SWD) is the fallback if DFU never appears.
 
 ## Other Links
 
-* Project repository: <https://github.com/kfilipekk/iridium_drone>
+* Project repository: <https://github.com/kfilipekk/iridium_doppler_navigation>
 * Board pin map and assembly notes: in the repository under `docs/`

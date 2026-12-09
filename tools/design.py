@@ -53,8 +53,7 @@ COMPONENTS = {
  "U14": ("jlc_parts:OPA2374M{slash}TR",     "jlc:SOP-8_L4.9-W3.9-P1.27-LS6.0-BL",       "OPA2374",       "C444392",  False),
  "U15": ("jlc_parts:PSA4-5043+",            "jlc:SOT-343-4_L2.0-W1.3-P1.30-LS2.1-BR",           "PSA4-5043+",    "C5240848", True),
  "U16": ("jlc_parts:PSA4-5043+",            "jlc:SOT-343-4_L2.0-W1.3-P1.30-LS2.1-BR",           "PSA4-5043+",    "C5240848", True),
- #Y2 is an active 4-pad clipped-sine TCXO feeding U13's reference through C58
-#states no g-sensitivity and no 3225 TCXO at JLC does
+ # Y2 is an active 4-pad clipped-sine TCXO feeding U13's reference through C58 (no 3225 TCXO at JLC lists g-sensitivity)
  "Y2" : ("jlc_parts:8132S-25.000MQ33DTL",     "jlc:OSC-SMD_4P-L3.2-W2.5-BL",              "25MHz TCXO",    "C19674258", False),
  "FL1": ("jlc_parts:TA1575IG",                   "jlc:FILTER-SMD_6P-L3.0-W3.0-P1.19-TR",                       "SAW 1620MHz",   "",         True),
 }
@@ -106,7 +105,7 @@ VBAT_PART_VMAX = {
                 "(docs/datasheets/WST4041_WINSOK.pdf)"),
 }
 
-#transient-suppressor clamping voltage at the datasheet's peak pulse current the 3.3 V rails
+# 3.3 V rails
 LDO_DROP_V = 5.0 - 3.3
 
 LOADS_3V3 = [   #through U9, TLV75733P
@@ -778,7 +777,7 @@ PROP = dict(name="7040", dia_mm=178.43, g=7.9, bore_mm=5.0, mount="M5",
                 "brand of 7040 may differ in mass; the 5 mm bore is universal for 7in")
 
 
-#mounts: every part off the board has a printed mount and screws coordinates as the CAD
+# mounts: every off-board part has a printed mount and fasteners in CAD coordinates
 
 #heat-set inserts: CNC Kitchen's published sizes
 INSERTS = {
@@ -1158,7 +1157,7 @@ net("GC1","U13.5","R35.2","R58.2"); NETS["GND"] += ["R35.1"]; NETS["VCC_RF"] += 
 for _c, _pin in (("C84", 6), ("C86", 2)):
     CAP(_c, "1n", F_C0402)
     NETS["GND"] += [f"{_c}.2"]; NETS["VCC_RF"] += [f"{_c}.1"]
-#MAX2112 baseband -> OPA2374 difference amplifiers -> ADC the comment here read "resistor
+# MAX2112 baseband -> OPA2374 difference amplifiers -> ADC
 for r, v in [("R47","4k7"), ("R48","10k"), ("R49","10k"), ("R50","10k"),
              ("R51","10k"), ("R52","10k"), ("R53","10k")]:
     RES(r, v, F_R0402)
@@ -1271,7 +1270,7 @@ assert not INCLUDE_ONBOARD_LNA, ("the on-board LNA/SAW chain was deleted, not di
 for _r in ("U15", "U16", "FL1", "L3", "L4"):
     COMPONENTS.pop(_r, None)
 
-#keep the SoOP receiver interface reachable from the board edge even though the RF front end
+# test points for the SoOP baseband I/Q outputs
 for _i, _n in enumerate(["SOOP_I_OUT", "SOOP_Q_OUT"], start=9):
     if _n in NETS:
         _r = f"TP{_i}"
@@ -1374,7 +1373,7 @@ NETS["GND"] += ["U21.1", "C67.2", "C80.2"]
 net("+3V3_CAN", "U21.2", "U11.3", "C67.1", "C41.1")
 NETS["+5V_PAYLOAD"] += ["J6.1"]
 
-#ESD on the ports whose cables leave the aircraft's core (Rev C review) CAN runs the length
+# ESD protection on off-board ports (CAN, GPS, RC, telemetry)
 add("D6", "jlc_parts:PESD2CANFD24LT-QR", "jlc:SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR",
     "PESD2CANFD24LT", "C6952426", False)
 NETS["CANH"] += ["D6.1"]; NETS["CANL"] += ["D6.2"]; NETS["GND"] += ["D6.3"]
@@ -2135,7 +2134,7 @@ NET_CLASSES = {
     },
 }
 
-#per-load continuous currents for kicad-tools irdrop.py check
+# per-load continuous currents for tools/irdrop.py check
 LOAD_CURRENT = {
     "+5V_PAYLOAD": {
         #[M] Payload 5V port J22: VTX 0.30 + XIAO camera 0.25
@@ -2223,7 +2222,7 @@ RAIL_5V_PAYLOAD = dict(
 INDUCTOR_LOAD_A["L5"] = RAIL_5V_PAYLOAD["worst_mission_a"]
 
 #the TVC servo rail
-#the antenna feed monitor (firmware/soop/soop_ant.c) what the firmware decides from U25's
+# antenna feed monitor thresholds (firmware/soop/soop_ant.c) from U25 current sense
 ANT_FEED = dict(
     sense_ref="R62", gain=50.0, vs=3.3, swing_v=0.02,
     lna_ma=15.0, short_circuit_ma=35.0,
@@ -2506,7 +2505,7 @@ RAIL_5V = dict(
 PAYLOAD_BREAKOUT["headroom_a"] = RAIL_5V["headroom_a"]
 
 #bare copper pads are board features, not parts
-#every test point and every solder pad added above is copper,
+# test points, fiducials and Tag-Connect pads are copper features, not assembled parts
 NOT_A_PART = {ref for ref, spec in COMPONENTS.items()
               if spec[1] in ("TestPoint:TestPoint_Pad_1.5x1.5mm",
                              "Fiducial:Fiducial_1mm_Mask2mm",
@@ -2520,7 +2519,7 @@ SILK_NAMES = {
     "J17": "SRV1", "J23": "SRV2", "J19": "SWD", "J21": "TELEM", "J22": "P5V",
     "SW1": "BOOT", "SW2": "RST",
 }
-#what each solder pad and test point
+# silkscreen labels for solder pads and test points
 PAD_LABELS = {
     "P151": "L5V", "P152": "DIN", "P153": "LG",
     "P161": "B5V", "P162": "BZ", "P163": "BG",
@@ -2573,7 +2572,7 @@ SILK_ARROW = {"side": "top", "direction": BOARD_FORWARD, "length": 4.0, "width":
               "head": 1.0, "label": None}
 
 
-#what the shared kicad-tools scripts read
+# parameters read by tools/kicadtools
 #net -> the inner layer it is poured
 PLANES = {"GND": "In1.Cu", "+3V3": "In4.Cu", "+3V3A": "In4.Cu", "VDDA": "In4.Cu",
           "+5V": "In4.Cu", "+9V": "In4.Cu", "VBAT": "In4.Cu", "VBUS": "In4.Cu"}
